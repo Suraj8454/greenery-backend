@@ -1,41 +1,3 @@
-// const express = require("express");
-// const db = require("./config/db");
-
-// require("dotenv").config();
-
-// const app = express();
-
-// app.use(express.json());
-
-// app.get("/", (req, res) => {
-//     res.json({
-//         message: "Server is running"
-//     });
-// });
-
-// app.get("/test-dbtest", async (req, res) => {
-//     try {
-//         const [result] = await db.query("SELECT 1 AS result");
-
-//         res.json({
-//             success: true,
-//             message: "MySQL connected successfully",
-//             result
-//         });
-//     } catch (error) {
-//         console.error(error);
-
-//         res.status(500).json({
-//             success: false,
-//             message: "MySQL connection failed",
-//             error: error.message
-//         });
-//     }
-// });
-
-// app.listen(5000, () => {
-//     console.log("Server running on port 5000");
-// });
 
 const express = require('express');
 const cors = require('cors');
@@ -149,6 +111,46 @@ async function setupDatabase() {
   await ensureColumn('products', 'sku', 'VARCHAR(100) NULL');
   await ensureColumn('products', 'category_id', 'INT NULL');
   await ensureColumn('products', 'subcategory_id', 'INT NULL');
+
+  // ==========================================
+// MULTIPLE PRODUCT SUBCATEGORIES
+// ==========================================
+
+await db.query(`
+  CREATE TABLE IF NOT EXISTS product_subcategories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+
+    product_id INT NOT NULL,
+    subcategory_id INT NOT NULL,
+
+    UNIQUE KEY unique_product_subcategory (
+      product_id,
+      subcategory_id
+    ),
+
+    INDEX idx_product_id (product_id),
+    INDEX idx_subcategory_id (subcategory_id),
+
+    CONSTRAINT fk_product_sub_product
+      FOREIGN KEY (product_id)
+      REFERENCES products(id)
+      ON DELETE CASCADE,
+
+    CONSTRAINT fk_product_sub_subcategory
+      FOREIGN KEY (subcategory_id)
+      REFERENCES subcategories(id)
+      ON DELETE CASCADE
+  )
+`);
+
+// Migrate old single subcategory records
+await db.query(`
+  INSERT IGNORE INTO product_subcategories
+    (product_id, subcategory_id)
+  SELECT id, subcategory_id
+  FROM products
+  WHERE subcategory_id IS NOT NULL
+`);
 
   await db.query(`CREATE TABLE IF NOT EXISTS blog_posts (
     id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(255) NOT NULL, slug VARCHAR(280) NOT NULL UNIQUE,
@@ -357,9 +359,12 @@ async function setupDatabase() {
   await ensureColumn('orders','expected_delivery_date','DATE NULL');
   await ensureColumn('orders','discount','DECIMAL(10,2) NOT NULL DEFAULT 0');
   await ensureColumn('orders','promo_code','VARCHAR(50) NULL');
+  await ensureColumn('orders', 'razorpay_order_id', 'VARCHAR(100) NULL');
+  await ensureColumn('orders', 'razorpay_payment_id', 'VARCHAR(100) NULL');
   await ensureColumn('orders','payment_status',"VARCHAR(40) NOT NULL DEFAULT 'Pending'");
   await ensureColumn('orders','customer_email','VARCHAR(255) NULL');
   await ensureColumn('orders','customer_name','VARCHAR(150) NULL');
+  
   await ensureColumn('contact_messages','phone','VARCHAR(40) NULL');
   await ensureColumn('contact_messages','status',"VARCHAR(30) NOT NULL DEFAULT 'New'");
   await ensureColumn('contact_messages','admin_note','VARCHAR(500) NULL');

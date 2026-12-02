@@ -124,6 +124,7 @@ exports.productsView = async (req, res) => {
 // Product form (add)
 exports.productFormView = async (req, res) => {
   const product = req.params.id ? await Product.findById(req.params.id) : null;
+  console.log('EDIT PRODUCT SUBCATEGORY IDS:', product?.subcategory_ids);
   const db = require('../config/db');
   const [categories] = await db.query('SELECT id,name,slug FROM categories WHERE is_active=1 ORDER BY sort_order, name');
   const [subcategories] = await db.query('SELECT id,category_id,name,slug FROM subcategories WHERE is_active=1 ORDER BY sort_order,name');
@@ -150,28 +151,109 @@ const orderUploadedImages = (req, existingImages = []) => {
   }
   return result;
 };
+// exports.createProduct = async (req, res) => {
+//   const images = orderUploadedImages(req);
+//   const colors = parseProductColors(req.body.colors);
+//   const db = require('../config/db');
+//   const [cat] = await db.query('SELECT name FROM categories WHERE id=?', [req.body.category_id || 0]);
+//   const data = { ...req.body, category: cat[0]?.name || req.body.category || '', colors, images, img: images[0] || '' };
+//   await Product.create(data);
+//   res.redirect('/admin/products');
+// };
+
+// // Update
+// exports.updateProduct = async (req, res) => {
+//   const existing = await Product.findById(req.params.id);
+//   if (!existing) return res.status(404).send('Product not found');
+//   const retained = Array.isArray(existing.images) ? existing.images : [existing.img].filter(Boolean);
+//   const images = orderUploadedImages(req, retained);
+//   const colors = parseProductColors(req.body.colors);
+//   const db = require('../config/db');
+//   const [cat] = await db.query('SELECT name FROM categories WHERE id=?', [req.body.category_id || 0]);
+//   const data = { ...req.body, category: cat[0]?.name || req.body.category || '', colors, images, img: images[0] || '' };
+//   await Product.update(req.params.id, data);
+//   res.redirect('/admin/products');
+// };
+
 exports.createProduct = async (req, res) => {
-  const images = orderUploadedImages(req);
-  const colors = parseProductColors(req.body.colors);
-  const db = require('../config/db');
-  const [cat] = await db.query('SELECT name FROM categories WHERE id=?', [req.body.category_id || 0]);
-  const data = { ...req.body, category: cat[0]?.name || req.body.category || '', colors, images, img: images[0] || '' };
-  await Product.create(data);
-  res.redirect('/admin/products');
+  try {
+    const images = orderUploadedImages(req);
+    const colors = parseProductColors(req.body.colors);
+    const db = require('../config/db');
+
+    const [cat] = await db.query(
+      'SELECT name FROM categories WHERE id=?',
+      [req.body.category_id || 0]
+    );
+
+    const subcategoryIds = Array.isArray(req.body.subcategory_ids)
+      ? req.body.subcategory_ids
+      : req.body.subcategory_ids
+        ? [req.body.subcategory_ids]
+        : [];
+
+    const data = {
+      ...req.body,
+      subcategory_ids: subcategoryIds,
+      category: cat[0]?.name || '',
+      colors,
+      images,
+      img: images[0] || ''
+    };
+
+    await Product.create(data);
+
+    res.redirect('/admin/products');
+  } catch (error) {
+    console.error('Create product error:', error);
+    res.status(400).send(error.message);
+  }
 };
 
-// Update
+// Update product
 exports.updateProduct = async (req, res) => {
-  const existing = await Product.findById(req.params.id);
-  if (!existing) return res.status(404).send('Product not found');
-  const retained = Array.isArray(existing.images) ? existing.images : [existing.img].filter(Boolean);
-  const images = orderUploadedImages(req, retained);
-  const colors = parseProductColors(req.body.colors);
-  const db = require('../config/db');
-  const [cat] = await db.query('SELECT name FROM categories WHERE id=?', [req.body.category_id || 0]);
-  const data = { ...req.body, category: cat[0]?.name || req.body.category || '', colors, images, img: images[0] || '' };
-  await Product.update(req.params.id, data);
-  res.redirect('/admin/products');
+  try {
+    const existing = await Product.findById(req.params.id);
+
+    if (!existing) {
+      return res.status(404).send('Product not found');
+    }
+
+    const retained = Array.isArray(existing.images)
+      ? existing.images
+      : [existing.img].filter(Boolean);
+
+    const images = orderUploadedImages(req, retained);
+    const colors = parseProductColors(req.body.colors);
+    const db = require('../config/db');
+
+    const [cat] = await db.query(
+      'SELECT name FROM categories WHERE id=?',
+      [req.body.category_id || 0]
+    );
+
+    const subcategoryIds = Array.isArray(req.body.subcategory_ids)
+      ? req.body.subcategory_ids
+      : req.body.subcategory_ids
+        ? [req.body.subcategory_ids]
+        : [];
+
+    const data = {
+      ...req.body,
+      subcategory_ids: subcategoryIds,
+      category: cat[0]?.name || '',
+      colors,
+      images,
+      img: images[0] || ''
+    };
+
+    await Product.update(req.params.id, data);
+
+    res.redirect('/admin/products');
+  } catch (error) {
+    console.error('Update product error:', error);
+    res.status(400).send(error.message);
+  }
 };
 
 // Delete
