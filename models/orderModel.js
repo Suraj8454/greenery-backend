@@ -138,40 +138,76 @@ module.exports = {
         }
       }
 
-      const [result] = await conn.query(
-        `INSERT INTO orders (
-          user_id,
-          customer_name,
-          address,
-          city,
-          pincode,
-          phone,
-          payment_method,
-          subtotal,
-          shipping,
-          total,
-          status,
-          payment_status,
-          razorpay_order_id
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          userId,
-          address.name || null,
-          address.address,
-          address.city,
-          address.pincode,
-          address.phone,
-          paymentMethod,
-          subtotal,
-          shipping,
-          total,
-          status,
-          paymentStatus,
-          razorpayOrderId
-        ]
-      );
+      // const [result] = await conn.query(
+      //   `INSERT INTO orders (
+      //     user_id,
+      //     customer_name,
+      //     address,
+      //     city,
+      //     pincode,
+      //     phone,
+      //     payment_method,
+      //     subtotal,
+      //     shipping,
+      //     total,
+      //     status,
+      //     payment_status,
+      //     razorpay_order_id
+      //   )
+      //   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      //   [
+      //     userId,
+      //     address.name || null,
+      //     address.address,
+      //     address.city,
+      //     address.pincode,
+      //     address.phone,
+      //     paymentMethod,
+      //     subtotal,
+      //     shipping,
+      //     total,
+      //     status,
+      //     paymentStatus,
+      //     razorpayOrderId
+      //   ]
+      // );
 
+
+      const [result] = await conn.query(
+  `INSERT INTO orders (
+    user_id,
+    customer_name,
+    address,
+    city,
+    state,
+    pincode,
+    phone,
+    payment_method,
+    subtotal,
+    shipping,
+    total,
+    status,
+    payment_status,
+    razorpay_order_id
+  )
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  [
+    userId,
+    address.name || 'Customer',
+    address.address,
+    address.city,
+    address.state,
+    address.pincode,
+    address.phone,
+    paymentMethod,
+    subtotal,
+    shipping,
+    total,
+    status,
+    paymentStatus,
+    razorpayOrderId
+  ]
+);
       const orderId = result.insertId;
 
       await conn.query(

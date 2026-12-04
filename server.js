@@ -52,6 +52,21 @@ async function setupDatabase() {
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   )`);
 
+// ==========================================
+// USER OTP TABLE
+// ==========================================
+
+await db.query(`
+  CREATE TABLE IF NOT EXISTS user_otps (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    phone VARCHAR(10) NOT NULL UNIQUE,
+    otp_hash VARCHAR(255) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    attempts INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
   await db.query(`CREATE TABLE IF NOT EXISTS admins (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(255) UNIQUE NOT NULL,
@@ -364,6 +379,7 @@ await db.query(`
   await ensureColumn('orders','payment_status',"VARCHAR(40) NOT NULL DEFAULT 'Pending'");
   await ensureColumn('orders','customer_email','VARCHAR(255) NULL');
   await ensureColumn('orders','customer_name','VARCHAR(150) NULL');
+  await ensureColumn('orders', 'state', 'VARCHAR(100) NULL');
   
   await ensureColumn('contact_messages','phone','VARCHAR(40) NULL');
   await ensureColumn('contact_messages','status',"VARCHAR(30) NOT NULL DEFAULT 'New'");

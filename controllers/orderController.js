@@ -75,6 +75,7 @@
 
 const crypto = require('crypto');
 const Razorpay = require('razorpay');
+const User = require('../models/userModel');
 
 const Order = require('../models/orderModel');
 const db = require('../config/db');
@@ -107,14 +108,38 @@ async function calculateOrder(req) {
     throw new Error('Your cart is empty.');
   }
 
+  // if (
+  //   !address?.address ||
+  //   !address?.city ||
+  //   !address?.pincode ||
+  //   !address?.phone
+  // ) {
+  //   throw new Error('Complete your delivery address.');
+  // }
+
   if (
-    !address?.address ||
-    !address?.city ||
-    !address?.pincode ||
-    !address?.phone
-  ) {
-    throw new Error('Complete your delivery address.');
-  }
+  !address?.name?.trim() ||
+  !address?.address?.trim() ||
+  !address?.city?.trim() ||
+  !address?.state?.trim() ||
+  !address?.pincode?.trim() ||
+  !address?.phone?.trim()
+) {
+  throw new Error('Please complete all delivery details.');
+}
+
+if (!/^[6-9]\d{9}$/.test(String(address.phone))) {
+  throw new Error('Enter a valid 10 digit mobile number.');
+}
+
+if (!/^\d{6}$/.test(String(address.pincode))) {
+  throw new Error('Enter a valid 6 digit pincode.');
+}
+
+// Order phone must match the logged-in mobile number.
+if (String(address.phone) !== String(req.user.phone)) {
+  throw new Error('Delivery mobile number must match your login number.');
+}
 
   const verifiedItems = [];
   let subtotal = 0;
@@ -335,24 +360,49 @@ async function calculateOrder(req) {
 // SAVE DISCOUNT AND CUSTOMER DETAILS
 // ========================================
 
+// async function saveOrderDetails(orderId, userId, data) {
+//   await db.query(
+//     `UPDATE orders
+//      SET discount = ?,
+//          promo_code = ?,
+//          customer_name = COALESCE(?, customer_name),
+//          customer_email = (
+//            SELECT email FROM users WHERE id = ?
+//          )
+//      WHERE id = ?`,
+//     [
+//       data.discount,
+//       data.promoCode,
+//       data.address.name || null,
+//       userId,
+//       orderId
+//     ]
+//   );
+// }
+
 async function saveOrderDetails(orderId, userId, data) {
   await db.query(
     `UPDATE orders
      SET discount = ?,
          promo_code = ?,
-         customer_name = COALESCE(?, customer_name),
+         customer_name = ?,
          customer_email = (
            SELECT email FROM users WHERE id = ?
-         )
+         ),
+         state = ?
      WHERE id = ?`,
     [
       data.discount,
       data.promoCode,
-      data.address.name || null,
+      data.address.name.trim(),
       userId,
+      data.address.state.trim(),
       orderId
     ]
   );
+
+  // Keep the customer name updated in the users table too.
+  await User.updateName(userId, data.address.name.trim());
 }
 
 // ========================================

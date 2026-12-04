@@ -15,7 +15,13 @@ const controller = require('../../controllers/orderController');
 const auth = require('../../middleware/authMiddleware');
 
 // Customer orders
-router.post('/', auth, controller.place);
+// router.post('/', auth, controller.place);
+router.post('/', auth, (_req, res) => {
+  return res.status(410).json({
+    success: false,
+    error: 'Cash on Delivery is not available. Please use online payment.',
+  });
+});
 router.get('/', auth, controller.myOrders);
 
 // Razorpay
