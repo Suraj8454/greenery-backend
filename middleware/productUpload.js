@@ -12,7 +12,7 @@ const storage = multer.diskStorage({
 });
 module.exports = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024, files: 8 },
+  limits: { fileSize: 40 * 1024 * 1024, files: 15 },
   fileFilter: (_req, file, cb) => {
     if (/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) return cb(null, true);
     cb(new Error('Only JPG, PNG, WEBP, or GIF images are allowed.'));

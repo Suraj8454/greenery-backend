@@ -139,9 +139,10 @@ exports.deleteTestimonial = async (req, res) => { await db.query('DELETE FROM te
 exports.updateTestimonial = async (req, res) => { const { name, location, product, review, rating, image, is_active } = req.body; const [old]=await db.query('SELECT image FROM testimonials WHERE id=?',[req.params.id]); const imagePath=req.file?`/uploads/products/${req.file.filename}`:(image||old[0]?.image||''); await db.query('UPDATE testimonials SET name=?, location=?, product=?, review=?, rating=?, image=?, is_active=? WHERE id=?', [name, location || '', product || '', review, Math.min(5, Math.max(1, Number(rating || 5))), imagePath, is_active === '0' ? 0 : 1, req.params.id]); res.redirect('/admin/testimonials'); };
 exports.adminPromos = async (_req, res) => { const [rows] = await db.query('SELECT * FROM promo_codes ORDER BY created_at DESC'); return renderAdmin(res, 'promo-codes', 'promos', { promos: rows }); };
 // exports.createPromo = async (req, res) => { const { code, discount_type, discount_value, min_order, max_discount, usage_limit, expires_at } = req.body; await db.query('INSERT INTO promo_codes (code, discount_type, discount_value, min_order, max_discount, usage_limit, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [String(code).trim().toUpperCase(), discount_type, Number(discount_value), Number(min_order || 0), max_discount || null, usage_limit || null, expires_at || null]); res.redirect('/admin/promo-codes'); };
+
 exports.createPromo = async (req, res) => {
   try {
-    console.log("Create Promo Body:", req.body);
+    console.log('Create Promo Body:', req.body);
 
     const {
       code,
@@ -150,44 +151,59 @@ exports.createPromo = async (req, res) => {
       min_order,
       max_discount,
       usage_limit,
-      expires_at,
+      expires_at
     } = req.body || {};
 
-    if (!code || !discount_type || !discount_value) {
+    const cleanCode = String(code || '').trim().toUpperCase();
+    const discountValue = Number(discount_value);
+
+    if (
+      !cleanCode ||
+      !['percent', 'flat'].includes(discount_type) ||
+      discount_value === undefined ||
+      discount_value === null ||
+      String(discount_value).trim() === '' ||
+      !Number.isFinite(discountValue) ||
+      discountValue <= 0
+    ) {
       return res.status(400).send(
-        "Promo code, discount type and discount value are required."
+        'Please enter a valid promo code, discount type and discount value.'
       );
     }
 
-    const normalizedCode = String(code).trim().toUpperCase();
+    if (discount_type === 'percent' && discountValue > 100) {
+      return res.status(400).send(
+        'Percentage discount cannot be greater than 100.'
+      );
+    }
 
     await db.query(
       `INSERT INTO promo_codes
       (code, discount_type, discount_value, min_order, max_discount, usage_limit, expires_at)
       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
-        normalizedCode,
+        cleanCode,
         discount_type,
-        Number(discount_value),
+        discountValue,
         Number(min_order || 0),
         max_discount ? Number(max_discount) : null,
         usage_limit ? Number(usage_limit) : null,
-        expires_at || null,
+        expires_at || null
       ]
     );
 
-    return res.redirect("/admin/promo-codes");
-
+    return res.redirect('/admin/promo-codes');
   } catch (error) {
-    console.error("Create Promo Error:", error);
+    console.error('Create Promo Error:', error);
 
-    if (error.code === "ER_DUP_ENTRY") {
-      return res.status(400).send("This promo code already exists.");
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(400).send('This promo code already exists.');
     }
 
-    return res.status(500).send("Unable to create promo code.");
+    return res.status(500).send('Unable to create promo code.');
   }
 };
+
 exports.togglePromo = async (req, res) => { await db.query('UPDATE promo_codes SET is_active = IF(is_active=1,0,1) WHERE id=?', [req.params.id]); res.redirect('/admin/promo-codes'); };
 exports.deletePromo = async (req, res) => { await db.query('DELETE FROM promo_codes WHERE id=?', [req.params.id]); res.redirect('/admin/promo-codes'); };
 exports.updatePromo = async (req, res) => { const { code, discount_type, discount_value, min_order, max_discount, usage_limit, expires_at } = req.body; await db.query('UPDATE promo_codes SET code=?, discount_type=?, discount_value=?, min_order=?, max_discount=?, usage_limit=?, expires_at=? WHERE id=?', [String(code).trim().toUpperCase(), discount_type, Number(discount_value), Number(min_order || 0), max_discount || null, usage_limit || null, expires_at || null, req.params.id]); res.redirect('/admin/promo-codes'); };
@@ -213,4 +229,37 @@ exports.createSubscriber = async (req, res) => { const email=String(req.body.ema
 
 async function renderEntityForm(res,{entity,base,table,id,fields,page,eyebrow}) { const record=id?(await db.query(`SELECT * FROM ${table} WHERE id=?`,[id]))[0][0]:null; if(id&&!record)return res.status(404).send('Record not found'); const body=await ejs.renderFile(path.join(__dirname,'../views/admin/entity-form.ejs'),{entity,base,record,fields,eyebrow}); return res.render('layouts/admin',{page,body}); }
 exports.testimonialForm = (req,res)=>renderEntityForm(res,{entity:'testimonial',base:'/admin/testimonials',table:'testimonials',id:req.params.id, page:'testimonials',eyebrow:'Content / Testimonials',fields:[{name:'name',label:'Customer name',required:true},{name:'location',label:'Location'},{name:'product',label:'Product'},{name:'rating',label:'Rating',type:'number',value:5},{name:'review',label:'Review',type:'textarea',full:true,required:true},{name:'image_file',keep:'image',label:'Customer photo',type:'file'}]});
-exports.promoForm = (req,res)=>renderEntityForm(res,{entity:'promo code',base:'/admin/promo-codes',table:'promo_codes',id:req.params.id,page:'promos',eyebrow:'Marketing / Promo codes',fields:[{name:'code',label:'Promo code',required:true},{name:'discount_type',label:'Discount type',type:'select',value:'percent',options:[{value:'percent',label:'Percentage'},{value:'flat',label:'Flat amount'}]},{name:'discount_value',label:'Discount value',type:'number',required:true},{name:'min_order',label:'Minimum order',type:'number',value:0},{name:'max_discount',label:'Maximum discount',type:'number'},{name:'usage_limit',label:'Usage limit',type:'number'},{name:'expires_at',label:'Expiry date',type:'datetime-local'}]});
+// exports.promoForm = (req,res)=>renderEntityForm(res,{entity:'promo code',base:'/admin/promo-codes',table:'promo_codes',id:req.params.id,page:'promos',eyebrow:'Marketing / Promo codes',fields:[{name:'code',label:'Promo code',required:true},{name:'discount_type',label:'Discount type',type:'select',value:'percent',options:[{value:'percent',label:'Percentage'},{value:'flat',label:'Flat amount'}]},{name:'discount_value',label:'Discount value',type:'number',required:true},{name:'min_order',label:'Minimum order',type:'number',value:0},{name:'max_discount',label:'Maximum discount',type:'number'},{name:'usage_limit',label:'Usage limit',type:'number'},{name:'expires_at',label:'Expiry date',type:'datetime-local'}]});
+
+exports.promoForm = async (req, res) => {
+  try {
+    const id = req.params.id || null;
+    let record = null;
+
+    if (id) {
+      const [rows] = await db.query(
+        'SELECT * FROM promo_codes WHERE id = ?',
+        [id]
+      );
+
+      record = rows[0];
+
+      if (!record) {
+        return res.status(404).send('Promo code not found.');
+      }
+    }
+
+    const body = await ejs.renderFile(
+      path.join(__dirname, '../views/admin/promo-form.ejs'),
+      { record }
+    );
+
+    return res.render('layouts/admin', {
+      page: 'promos',
+      body
+    });
+  } catch (error) {
+    console.error('Promo Form Error:', error);
+    return res.status(500).send('Unable to open promo form.');
+  }
+};

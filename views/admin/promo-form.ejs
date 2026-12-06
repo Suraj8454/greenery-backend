@@ -1,0 +1,192 @@
+
+<%
+  const isEdit = Boolean(record && record.id);
+
+  let expiryValue = '';
+  if (record && record.expires_at) {
+    const date = new Date(record.expires_at);
+    if (!Number.isNaN(date.getTime())) {
+      const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      expiryValue = localDate.toISOString().slice(0, 16);
+    }
+  }
+%>
+
+<section class="mb-7">
+  <a
+    href="/admin/promo-codes"
+    class="inline-flex items-center gap-2 mb-4 text-sm font-semibold text-emerald-700 hover:text-emerald-900"
+  >
+    ← Back to promo codes
+  </a>
+
+  <p class="mb-2 text-xs font-bold uppercase tracking-[.18em] text-emerald-700">
+    Marketing / Promo Codes
+  </p>
+
+  <h1 class="text-3xl font-extrabold brand-heading text-slate-900">
+    <%= isEdit ? 'Edit Promo Code' : 'Create Promo Code' %>
+  </h1>
+
+  <p class="mt-2 text-sm text-slate-500">
+    Create and manage discount offers for your customers.
+  </p>
+</section>
+
+<form
+  action="<%= isEdit ? '/admin/promo-codes/' + record.id : '/admin/promo-codes' %>"
+  method="POST"
+  class="max-w-5xl rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200/70 sm:p-8"
+>
+  <div class="mb-6 border-b border-slate-100 pb-5">
+    <h2 class="text-lg font-bold text-slate-900">Promo Code Details</h2>
+    <p class="mt-1 text-sm text-slate-500">
+      Fill in the discount information below.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+
+    <div>
+      <label for="code" class="mb-2 block text-sm font-semibold text-slate-700">
+        Promo Code <span class="text-rose-500">*</span>
+      </label>
+      <input
+        id="code"
+        name="code"
+        type="text"
+        required
+        value="<%= record?.code || '' %>"
+        placeholder="e.g. SAVE20"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm uppercase text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+      >
+      <p class="mt-1.5 text-xs text-slate-500">Customers will enter this code at checkout.</p>
+    </div>
+
+    <div>
+      <label for="discount_type" class="mb-2 block text-sm font-semibold text-slate-700">
+        Discount Type <span class="text-rose-500">*</span>
+      </label>
+      <select
+        id="discount_type"
+        name="discount_type"
+        required
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+      >
+        <option value="percent" <%= (record?.discount_type || 'percent') === 'percent' ? 'selected' : '' %>>
+          Percentage (%)
+        </option>
+        <option value="flat" <%= record?.discount_type === 'flat' ? 'selected' : '' %>>
+          Flat Amount (₹)
+        </option>
+      </select>
+    </div>
+
+    <div>
+      <label for="discount_value" class="mb-2 block text-sm font-semibold text-slate-700">
+        Discount Value <span class="text-rose-500">*</span>
+      </label>
+      <input
+        id="discount_value"
+        name="discount_value"
+        type="number"
+        min="0.01"
+        step="0.01"
+        required
+        value="<%= record?.discount_value ?? '' %>"
+        placeholder="Enter discount value"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+      >
+      <p class="mt-1.5 text-xs text-slate-500">For percentage, enter a value between 1 and 100.</p>
+    </div>
+
+    <div>
+      <label for="min_order" class="mb-2 block text-sm font-semibold text-slate-700">
+        Minimum Order Amount (₹)
+      </label>
+      <input
+        id="min_order"
+        name="min_order"
+        type="number"
+        min="0"
+        step="0.01"
+        value="<%= record?.min_order ?? 0 %>"
+        placeholder="0"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+      >
+    </div>
+
+    <div>
+      <label for="max_discount" class="mb-2 block text-sm font-semibold text-slate-700">
+        Maximum Discount (₹)
+      </label>
+      <input
+        id="max_discount"
+        name="max_discount"
+        type="number"
+        min="0"
+        step="0.01"
+        value="<%= record?.max_discount ?? '' %>"
+        placeholder="Optional"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+      >
+    </div>
+
+    <div>
+      <label for="usage_limit" class="mb-2 block text-sm font-semibold text-slate-700">
+        Usage Limit
+      </label>
+      <input
+        id="usage_limit"
+        name="usage_limit"
+        type="number"
+        min="1"
+        step="1"
+        value="<%= record?.usage_limit ?? '' %>"
+        placeholder="Unlimited if empty"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100"
+      >
+    </div>
+
+    <div class="sm:col-span-2">
+      <label for="expires_at" class="mb-2 block text-sm font-semibold text-slate-700">
+        Expiry Date
+      </label>
+      <input
+        id="expires_at"
+        name="expires_at"
+        type="datetime-local"
+        value="<%= expiryValue %>"
+        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-2 focus:ring-emerald-100 sm:max-w-md"
+      >
+      <p class="mt-1.5 text-xs text-slate-500">Leave empty if the promo code has no expiry date.</p>
+    </div>
+
+  </div>
+
+  
+<div class="mt-8 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 border-t border-slate-100 pt-6">
+
+  <a
+    href="/admin/promo-codes"
+    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-600 shadow-sm transition-all duration-200 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+  >
+    
+    Cancel
+  </a>
+
+  <button
+    type="submit"
+    style="background:linear-gradient(135deg,#166534 0%,#15803d 100%);color:#ffffff;-webkit-text-fill-color:#ffffff;"
+    class="inline-flex items-center justify-center gap-2 rounded-xl border border-green-700 px-10 py-3.5 text-sm font-bold text-white shadow-lg shadow-green-900/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-green-900/25 active:translate-y-0 p-10"
+  >
+    
+
+    <div style="color:#ffffff;-webkit-text-fill-color:#ffffff;">
+      <%= isEdit ? 'Update Promo Code' : 'Save Promo Code' %>
+    </div>
+  </button>
+
+</div>
+
+</form>
