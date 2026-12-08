@@ -7,21 +7,66 @@ const bcrypt = require('bcryptjs');
 const path = require('path');
 require('dotenv').config();
 
+// const app = express();
+// const allowedOrigins = String(process.env.CORS_ORIGIN || process.env.FRONTEND_URL || 'http://localhost:5173,http://localhost:3000,http://localhost:5000')
+//   .split(',')
+//   .map(origin => origin.trim())
+//   .filter(Boolean);
+// app.use(cors({
+//   origin(origin, callback) {
+//     // Requests from server-rendered admin pages, curl and same-origin clients may omit Origin.
+//     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+//     return callback(new Error('CORS origin is not allowed'));
+//   },
+//   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+//   allowedHeaders: ['Content-Type', 'Authorization'],
+//   maxAge: 86400
+// }));
+
+
 const app = express();
-const allowedOrigins = String(process.env.CORS_ORIGIN || process.env.FRONTEND_URL || 'http://localhost:5173,http://localhost:3000,http://localhost:5000')
-  .split(',')
-  .map(origin => origin.trim())
+
+// Read origins from BOTH environment variables.
+const allowedOrigins = [
+  ...(process.env.CORS_ORIGIN || '').split(','),
+  ...(process.env.FRONTEND_URL || '').split(','),
+
+  // Local development origins
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://localhost:5000',
+  'http://127.0.0.1:5174',
+]
+  .map(origin => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
-app.use(cors({
+
+console.log('[CORS] Allowed origins:', allowedOrigins);
+
+const corsOptions = {
   origin(origin, callback) {
-    // Requests from server-rendered admin pages, curl and same-origin clients may omit Origin.
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error('CORS origin is not allowed'));
+    // Allow requests without an Origin header (e.g. curl).
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    const normalizedOrigin = origin.trim().replace(/\/+$/, '');
+
+    if (allowedOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    console.error('[CORS BLOCKED] Incoming origin:', origin);
+    return callback(new Error(`CORS origin is not allowed: ${origin}`));
   },
+
+  credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
-  maxAge: 86400
-}));
+  maxAge: 86400,
+};
+
+app.use(cors(corsOptions));
+
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(cookieParser());
@@ -204,6 +249,68 @@ await db.query(`
     slug VARCHAR(50) UNIQUE NOT NULL,
     title VARCHAR(255), content LONGTEXT
   )`);
+
+  // ==========================================
+// CUSTOMER PRODUCT REVIEWS
+// ==========================================
+
+await db.query(`
+  CREATE TABLE IF NOT EXISTS product_reviews (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    order_item_id INT NOT NULL,
+    user_id INT NOT NULL,
+    product_id INT NOT NULL,
+
+    rating TINYINT NOT NULL,
+    title VARCHAR(180) NULL,
+    review TEXT NOT NULL,
+
+    status ENUM('pending','approved','rejected')
+      NOT NULL DEFAULT 'pending',
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ON UPDATE CURRENT_TIMESTAMP,
+
+    UNIQUE KEY unique_order_item_review (order_item_id),
+    INDEX idx_review_product_status (product_id, status),
+    INDEX idx_review_user (user_id),
+
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+  )
+`);
+
+await db.query(`
+  CREATE TABLE IF NOT EXISTS review_reminders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_item_id INT NOT NULL,
+    user_id INT NOT NULL,
+
+    reminder_status ENUM('pending','later','dismissed','submitted')
+      NOT NULL DEFAULT 'pending',
+
+    next_reminder_at DATETIME NULL,
+    dismissed_at DATETIME NULL,
+
+    email_sent_at DATETIME NULL,
+    email_token_hash VARCHAR(64) NULL,
+    email_token_expires_at DATETIME NULL,
+
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      ON UPDATE CURRENT_TIMESTAMP,
+
+    UNIQUE KEY unique_user_order_item (user_id, order_item_id),
+    INDEX idx_reminder_due (user_id, reminder_status, next_reminder_at),
+
+    FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  )
+`);
 
 
 
@@ -519,6 +626,8 @@ app.use('/api/promo-codes', require('./routes/api/promoCodes'));
 app.use('/api/contact', require('./routes/api/contact'));
 app.use('/api/blogs', require('./routes/api/blogs'));
 app.use('/api/sections', require('./routes/api/sections'));
+app.use('/api/reviews', require('./routes/api/reviews'));
+
 
 // ===== ADMIN ROUTES =====
 app.use('/admin', require('./routes/admin/auth'));
@@ -538,6 +647,7 @@ app.use('/admin/newsletter', require('./routes/admin/newsletter'));
 app.use('/admin/blog', require('./routes/admin/blog'));
 app.use('/admin/inventory', require('./routes/admin/inventory'));
 app.use('/admin/sections', require('./routes/admin/sections'));
+app.use('/admin/reviews', require('./routes/admin/reviews'));
 
 // Root redirect
 app.get('/', (req, res) => res.redirect('/admin'));

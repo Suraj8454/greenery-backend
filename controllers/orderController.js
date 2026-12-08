@@ -136,10 +136,23 @@ if (!/^\d{6}$/.test(String(address.pincode))) {
   throw new Error('Enter a valid 6 digit pincode.');
 }
 
+
+
 // Order phone must match the logged-in mobile number.
 if (String(address.phone) !== String(req.user.phone)) {
   throw new Error('Delivery mobile number must match your login number.');
 }
+
+// Validate customer email for order updates and review invitations.
+const customerEmail = String(address.email || '')
+  .trim()
+  .toLowerCase();
+
+if (!customerEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+  throw new Error('Please enter a valid email address for delivery updates and product reviews.');
+}
+
+address.email = customerEmail;
 
   const verifiedItems = [];
   let subtotal = 0;
@@ -386,22 +399,20 @@ async function saveOrderDetails(orderId, userId, data) {
      SET discount = ?,
          promo_code = ?,
          customer_name = ?,
-         customer_email = (
-           SELECT email FROM users WHERE id = ?
-         ),
+         customer_email = ?,
          state = ?
      WHERE id = ?`,
     [
       data.discount,
       data.promoCode,
       data.address.name.trim(),
-      userId,
+      data.address.email,
       data.address.state.trim(),
       orderId
     ]
   );
 
-  // Keep the customer name updated in the users table too.
+  // Keep customer name updated in users table.
   await User.updateName(userId, data.address.name.trim());
 }
 
