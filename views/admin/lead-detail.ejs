@@ -1,0 +1,463 @@
+
+<!-- Back Navigation -->
+<div class="mb-6">
+  <a href="/admin/leads"
+    class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 transition hover:text-emerald-600">
+    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path d="m15 18-6-6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Back to Leads
+  </a>
+</div>
+
+<!-- Lead Header -->
+<section class="mb-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div class="bg-gradient-to-r from-[#123b2a] to-[#216344] px-5 py-6 sm:px-7">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full border border-emerald-300/90 bg-emerald-800 px-3 py-1 text-xs font-semibold text-white">
+            Lead #<%= lead.id %>
+          </span>
+          <span class="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-emerald-800">
+            <%= lead.source %>
+          </span>
+        </div>
+
+        <h1 class="mt-4 break-words text-2xl font-bold text-white sm:text-3xl">
+          <%= lead.name %>
+        </h1>
+
+        <div class="mt-3 flex flex-col gap-2 text-sm text-emerald-800 sm:flex-row sm:flex-wrap sm:gap-5">
+          <span class="inline-flex items-center gap-2">
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7a2 2 0 0 1 1.73 2.03Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <%= lead.phone %>
+          </span>
+
+          <span class="inline-flex items-center gap-2 break-all">
+            <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="14" rx="2" stroke-width="1.6"/>
+              <path d="m3 7 9 6 9-6" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+            <%= lead.email || 'No email' %>
+          </span>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="flex flex-wrap gap-2">
+        <% if(lead.phone) { %>
+          <a href="tel:<%= lead.phone %>"
+            class="inline-flex items-center gap-2 rounded-xl border border-emerald-300/90 bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7a2 2 0 0 1 1.73 2.03Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Call
+          </a>
+
+          <a href="https://wa.me/<%= String(lead.phone).replace(/\D/g,'') %>"
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl border border-emerald-300/90 bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-400/25">
+            WhatsApp
+          </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main Layout -->
+<div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1.1fr_.9fr]">
+
+  <!-- Left Column -->
+  <div class="min-w-0 space-y-6">
+
+    <!-- Lead Details -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Lead Details</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Customer requirement and current status</p>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6">
+        <p class="whitespace-pre-wrap text-sm leading-7 text-slate-600">
+          <%= lead.requirement || 'No requirement added.' %>
+        </p>
+
+        <form method="POST"
+          action="/admin/leads/<%= lead.id %>/status"
+          class="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-end">
+
+          <div class="min-w-0 flex-1">
+            <label class="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-500">
+              Update Lead Status
+            </label>
+
+            <select name="status"
+              class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+
+              <% statuses.forEach(s => { %>
+                <option value="<%= s %>" <%= lead.status === s ? 'selected' : '' %>>
+                  <%= s %>
+                </option>
+              <% }) %>
+
+            </select>
+          </div>
+
+          <button type="submit"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#174a34] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#103b29]">
+            Update Status
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="m5 12 4 4L19 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Communication Tracking -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Call / WhatsApp Result</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Record customer communication and response</p>
+        </div>
+      </div>
+
+      <form method="POST"
+        action="/admin/leads/<%= lead.id %>/activity"
+        class="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6">
+
+        <label class="block text-sm font-semibold text-slate-700">
+          Communication Type
+          <select name="type" required
+            class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-normal text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+            <option value="Call">Call</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Email">Email</option>
+            <option value="Meeting">Meeting</option>
+          </select>
+        </label>
+
+        <label class="block text-sm font-semibold text-slate-700">
+          Result
+          <select name="result" required
+            class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-normal text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+            <option value="Connected">Connected</option>
+            <option value="Not Answered">Not Answered</option>
+            <option value="Busy">Busy</option>
+            <option value="Replied">Replied</option>
+            <option value="No Reply">No Reply</option>
+            <option value="Email Sent">Email Sent</option>
+            <option value="Meeting Completed">Meeting Completed</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+
+        <label class="block text-sm font-semibold text-slate-700 sm:col-span-2">
+          Conversation Notes
+          <textarea name="note" rows="4"
+            placeholder="Customer ne kya response diya?"
+            class="mt-2 w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm font-normal text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"></textarea>
+        </label>
+
+        <button type="submit"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#174a34] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#103b29] sm:col-span-2">
+          Save Communication Result
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M5 12h14m-7-7 7 7-7 7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- Private Notes -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Add Private Note</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Save internal notes about this customer</p>
+        </div>
+      </div>
+
+      <form method="POST"
+        action="/admin/leads/<%= lead.id %>/notes"
+        class="space-y-4 p-5 sm:p-6">
+
+        <textarea name="note" required rows="4"
+          placeholder="Customer se hui baat ya important detail likhein..."
+          class="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"></textarea>
+
+        <button type="submit"
+          class="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100">
+          Save Private Note
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="m5 12 4 4L19 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- Schedule Follow-up -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-700">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="2" stroke-width="1.7"/>
+            <path d="M16 3v4M8 3v4M3 10h18" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Schedule Follow-up</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Plan the next customer interaction</p>
+        </div>
+      </div>
+
+      <form method="POST"
+        action="/admin/leads/<%= lead.id %>/followups"
+        class="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6">
+
+        <label class="block text-sm font-semibold text-slate-700">
+          Date & Time
+          <input type="datetime-local" name="due_at" required
+            class="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm font-normal text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+        </label>
+
+        <label class="block text-sm font-semibold text-slate-700">
+          Follow-up Type
+          <select name="type"
+            class="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-normal text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+            <option value="Call">Call</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Email">Email</option>
+            <option value="Meeting">Meeting</option>
+          </select>
+        </label>
+
+        <label class="block text-sm font-semibold text-slate-700 sm:col-span-2">
+          Private Note
+          <textarea name="note" rows="3"
+            placeholder="Customer se kya baat karni hai?"
+            class="mt-2 w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-sm font-normal text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"></textarea>
+        </label>
+
+        <div class="sm:col-span-2">
+          <button type="submit"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#174a34] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#103b29]">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M12 5v14m-7-7h14" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Save Follow-up
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Follow-up History -->
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Follow-up History</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Scheduled and completed interactions</p>
+        </div>
+      </div>
+
+      <div class="space-y-4 p-5 sm:p-6">
+        <% followups.forEach(f => { %>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-200 hover:shadow-sm sm:p-5">
+
+            <!-- Follow-up Header -->
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <h3 class="font-bold text-slate-900"><%= f.followup_type %></h3>
+                <p class="mt-1 inline-flex items-center gap-2 text-xs text-slate-500">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="16" rx="2" stroke-width="1.6"/>
+                    <path d="M16 3v4M8 3v4M3 10h18" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                  <%= new Date(f.due_at).toLocaleString('en-IN') %>
+                </p>
+              </div>
+
+              <span class="inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold
+                <%= f.status === 'Completed'
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-amber-50 text-amber-700' %>">
+                <span class="h-1.5 w-1.5 rounded-full
+                  <%= f.status === 'Completed' ? 'bg-emerald-600' : 'bg-amber-500' %>"></span>
+                <%= f.status %>
+              </span>
+            </div>
+
+            <!-- Follow-up Note -->
+            <% if(f.note) { %>
+              <div class="mt-4 rounded-xl bg-slate-50 px-4 py-3">
+                <p class="text-xs font-bold uppercase tracking-wide text-slate-400">Note</p>
+                <p class="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-600"><%= f.note %></p>
+              </div>
+            <% } %>
+
+            <!-- Follow-up Outcome -->
+            <% if(f.outcome) { %>
+              <div class="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
+                <p class="text-xs font-bold uppercase tracking-wide text-emerald-700">Outcome</p>
+                <p class="mt-1 text-sm leading-6 text-emerald-800"><%= f.outcome %></p>
+              </div>
+            <% } %>
+
+            <!-- Scheduled Follow-up Actions -->
+            <% if(f.status === 'Scheduled') { %>
+
+              <div class="mt-5 space-y-4 border-t border-slate-100 pt-4">
+
+                <!-- Mark Completed -->
+                <form method="POST"
+                  action="/admin/leads/<%= lead.id %>/followups/<%= f.id %>/complete"
+                  class="flex flex-col gap-2 sm:flex-row">
+
+                  <input name="outcome"
+                    placeholder="Follow-up result / private note"
+                    class="min-w-0 flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+
+                  <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path d="m5 12 4 4L19 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Mark Completed
+                  </button>
+                </form>
+
+                <!-- Reschedule Follow-up -->
+                <form method="POST"
+                  action="/admin/leads/<%= lead.id %>/followups/<%= f.id %>/reschedule"
+                  class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+
+                  <label class="block text-xs font-semibold text-slate-600">
+                    New Date & Time
+                    <input type="datetime-local" name="due_at" required
+                      class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+                  </label>
+
+                  <label class="block text-xs font-semibold text-slate-600">
+                    Updated Note
+                    <input name="note" value="<%= f.note || '' %>"
+                      class="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+                  </label>
+
+                  <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 sm:col-span-2">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path d="M20 7v5h-5M4 17v-5h5m-5 0a8 8 0 0 1 14-5l2 0m-16 10 2 0a8 8 0 0 0 14-5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Reschedule Follow-up
+                  </button>
+                </form>
+              </div>
+            <% } %>
+          </div>
+        <% }) %>
+
+        <% if(!followups.length) { %>
+          <div class="rounded-2xl border border-dashed border-slate-200 px-5 py-10 text-center">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <rect x="3" y="5" width="18" height="16" rx="2" stroke-width="1.6"/>
+                <path d="M16 3v4M8 3v4M3 10h18" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="mt-4 text-sm font-bold text-slate-800">No follow-ups scheduled</p>
+            <p class="mt-1 text-xs text-slate-500">Schedule a follow-up to see it here.</p>
+          </div>
+        <% } %>
+      </div>
+    </section>
+  </div>
+
+  <!-- Right Column: Activity History -->
+  <section class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm xl:sticky xl:top-5">
+    <div class="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Complete Activity History</h2>
+        <p class="mt-0.5 text-xs text-slate-500">Timeline of customer interactions</p>
+      </div>
+    </div>
+
+    <div class="p-5 sm:p-6">
+      <div class="space-y-5">
+        <% activities.forEach(a => { %>
+
+          <div class="relative border-l-2 border-emerald-100 pb-1 pl-5 last:border-transparent">
+            <span class="absolute -left-[6px] top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-600 ring-2 ring-emerald-100"></span>
+
+            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
+              <p class="text-sm font-bold text-slate-800">
+                <%= a.activity_type %>
+              </p>
+
+              <% if(a.note) { %>
+                <p class="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                  <%= a.note %>
+                </p>
+              <% } %>
+
+              <div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
+                <span>
+                  <%= new Date(a.created_at).toLocaleString('en-IN') %>
+                </span>
+                <span class="h-1 w-1 rounded-full bg-slate-300"></span>
+                <span class="font-medium text-slate-500">
+                  <%= a.created_by || 'Admin' %>
+                </span>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+
+        <% if(!activities.length) { %>
+          <div class="rounded-xl border border-dashed border-slate-200 px-4 py-10 text-center">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="mt-4 text-sm font-bold text-slate-800">No activity yet</p>
+            <p class="mt-1 text-xs text-slate-500">Customer activity will appear here.</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </section>
+</div>

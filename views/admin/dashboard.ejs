@@ -1,7 +1,4 @@
 
-
-
-
 <%
 const money = (n) =>
   new Intl.NumberFormat('en-IN', {
@@ -9,24 +6,21 @@ const money = (n) =>
   }).format(Number(n || 0));
 
 const statusClass = (s) => ({
-  Delivered: 'bg-emerald-50 text-emerald-700',
-  Confirmed: 'bg-blue-50 text-blue-700',
-  Processing: 'bg-amber-50 text-amber-700',
-  Packed: 'bg-violet-50 text-violet-700',
-  Shipped: 'bg-indigo-50 text-indigo-700',
-  'Out for Delivery': 'bg-orange-50 text-orange-700',
-  Cancelled: 'bg-rose-50 text-rose-700'
-})[s] || 'bg-slate-100 text-slate-600';
+  Delivered: 'bg-emerald-50 text-emerald-700 ring-emerald-600/10',
+  Confirmed: 'bg-blue-50 text-blue-700 ring-blue-600/10',
+  Processing: 'bg-amber-50 text-amber-700 ring-amber-600/10',
+  Packed: 'bg-violet-50 text-violet-700 ring-violet-600/10',
+  Shipped: 'bg-indigo-50 text-indigo-700 ring-indigo-600/10',
+  'Out for Delivery': 'bg-orange-50 text-orange-700 ring-orange-600/10',
+  Cancelled: 'bg-rose-50 text-rose-700 ring-rose-600/10'
+})[s] || 'bg-slate-100 text-slate-600 ring-slate-500/10';
 
 const chartData = (monthlyRevenue || []).map(m => ({
   month: m.month,
   revenue: Number(m.revenue || 0)
 }));
 
-const maxRevenue = Math.max(
-  1,
-  ...chartData.map(m => m.revenue)
-);
+const maxRevenue = Math.max(1, ...chartData.map(m => m.revenue));
 
 const totalChartRevenue = chartData.reduce(
   (sum, m) => sum + m.revenue,
@@ -36,213 +30,329 @@ const totalChartRevenue = chartData.reduce(
 const monthLabel = (value) => {
   if (!value) return '-';
 
-  const date = new Date(
-    String(value).slice(0, 7) + '-02T00:00:00'
-  );
+  const date = new Date(String(value).slice(0, 7) + '-02T00:00:00');
 
   return date.toLocaleDateString('en-IN', {
     month: 'short'
   });
 };
+
+const crm = crmStats || {};
 %>
 
-<div class="mx-auto max-w-[1500px] space-y-7">
+<div class="mx-auto max-w-[1600px] space-y-7 pb-8">
 
-  <!-- ====================================== -->
-  <!-- HERO SECTION -->
-  <!-- ====================================== -->
+  <!-- DASHBOARD HERO -->
+  <section class="relative isolate overflow-hidden rounded-3xl bg-[#183D2D] px-6 py-8 text-white shadow-xl shadow-emerald-950/10 sm:px-9 sm:py-10">
 
-  <section class="relative overflow-hidden rounded-3xl bg-[#183D2D] px-6 py-8 text-white shadow-xl shadow-emerald-950/10 sm:px-9 sm:py-10">
+    <div class="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full border-[45px] border-white/[0.04]"></div>
+    <div class="pointer-events-none absolute -bottom-32 right-1/4 h-72 w-72 rounded-full bg-emerald-400/10 blur-3xl"></div>
 
-    <div class="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[40px] border-white/5"></div>
+    <div class="relative flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
 
-    <div class="absolute w-64 h-64 rounded-full pointer-events-none -bottom-28 right-28 bg-emerald-400/10 blur-3xl"></div>
+      <div class="max-w-2xl">
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
+          <span class="text-[10px] font-semibold uppercase tracking-[.18em] text-emerald-100">
+            Cityscape Greenery / Overview
+          </span>
+        </div>
 
-    <div class="relative flex flex-col justify-between gap-6 md:flex-row md:items-end ">
+       <h1
+          class="text-3xl font-semibold brand-heading sm:text-4xl"
+          style="color: #ffffff !important;"
+        >
+          Store Dashboard
+        </h1>
 
-      <div>
-        <p class="mb-3 text-[11px] font-semibold uppercase tracking-[.2em] text-emerald-200">
-          CITYSCAPE GREENERY / OVERVIEW
-        </p>
-
-        <h1
-  class="text-3xl font-semibold brand-heading sm:text-4xl"
-  style="color: #ffffff !important;"
->
-  Store Dashboard
-</h1>
-
-        <p class="max-w-xl mt-2 text-sm leading-6 text-emerald-50/75">
-          Your store at a glance. Track sales, orders, customers and inventory from one place.
+        <p class="mt-3 max-w-xl text-sm leading-6 text-emerald-50/75">
+          Your store at a glance. Monitor sales, orders, customers and inventory from one place.
         </p>
       </div>
 
-      <div class="flex flex-wrap gap-3">
-
+      <div class="flex flex-wrap gap-3 mt-2">
         <a
           href="/admin/products/new"
-          class="inline-flex items-center justify-center rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#183D2D] transition hover:bg-emerald-50"
+          class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-[#183D2D] shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-50"
         >
-          + Add Product
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m7-7H5"/>
+          </svg>
+          Add Product
         </a>
 
         <a
           href="/admin/orders"
-          class="inline-flex items-center justify-center px-4 py-3 text-sm font-medium text-white transition border rounded-xl border-white/25 hover:bg-white/10"
+          class="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/[0.06] px-5 py-3 text-sm font-medium text-white transition hover:bg-white/10"
         >
-          View Orders →
+          View Orders
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+          </svg>
         </a>
-
       </div>
+
     </div>
   </section>
 
 
-  <!-- ====================================== -->
-  <!-- STATISTICS CARDS -->
-  <!-- ====================================== -->
-
+  <!-- STORE STATISTICS -->
   <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
     <!-- Revenue -->
-
-    <article class="p-5 bg-white border shadow-sm rounded-2xl border-slate-200/80">
-
+    <article class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
       <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-500">Total Revenue</p>
+          <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
+            ₹<%= money(revenue) %>
+          </p>
+        </div>
 
-        <span class="text-sm font-medium text-slate-500">
-          Total Revenue
-        </span>
-
-        <span class="flex items-center justify-center w-10 h-10 text-lg rounded-xl bg-emerald-50 text-emerald-700">
-          ₹
-        </span>
-
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700 transition group-hover:bg-emerald-100">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V6m0 2v8m0 0v2m0-2c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+          </svg>
+        </div>
       </div>
 
-      <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
-        ₹<%= money(revenue) %>
-      </p>
-
-      <p class="mt-2 text-xs text-slate-500">
-        Excludes cancelled orders
-      </p>
-
+      <div class="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+        <p class="text-xs text-slate-500">Excludes cancelled orders</p>
+      </div>
     </article>
 
 
     <!-- Orders -->
-
-    <article class="p-5 bg-white border shadow-sm rounded-2xl border-slate-200/80">
-
+    <article class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
       <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-500">All Orders</p>
+          <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
+            <%= orders %>
+          </p>
+        </div>
 
-        <span class="text-sm font-medium text-slate-500">
-          All Orders
-        </span>
-
-        <span class="flex items-center justify-center w-10 h-10 text-lg text-blue-700 rounded-xl bg-blue-50">
-          ▤
-        </span>
-
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 transition group-hover:bg-blue-100">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+          </svg>
+        </div>
       </div>
 
-      <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
-        <%= orders %>
-      </p>
-
-      <p class="mt-2 text-xs text-slate-500">
-        <%= pendingOrders %> need processing
-      </p>
-
+      <div class="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3">
+        <span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
+        <p class="text-xs text-slate-500">
+          <%= pendingOrders %> need processing
+        </p>
+      </div>
     </article>
 
 
     <!-- Customers -->
-
-    <article class="p-5 bg-white border shadow-sm rounded-2xl border-slate-200/80">
-
+    <article class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
       <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-500">Customers</p>
+          <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
+            <%= users %>
+          </p>
+        </div>
 
-        <span class="text-sm font-medium text-slate-500">
-          Customers
-        </span>
-
-        <span class="flex items-center justify-center w-10 h-10 text-lg rounded-xl bg-violet-50 text-violet-700">
-          ♙
-        </span>
-
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-700 transition group-hover:bg-violet-100">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M14 3.13a4 4 0 0 1 0 7.75M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/>
+          </svg>
+        </div>
       </div>
 
-      <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
-        <%= users %>
-      </p>
-
-      <p class="mt-2 text-xs text-slate-500">
-        Registered accounts
-      </p>
-
+      <div class="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3">
+        <span class="h-1.5 w-1.5 rounded-full bg-violet-500"></span>
+        <p class="text-xs text-slate-500">Registered accounts</p>
+      </div>
     </article>
 
 
     <!-- Products -->
-
-    <article class="p-5 bg-white border shadow-sm rounded-2xl border-slate-200/80">
-
+    <article class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
       <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-500">Active Catalogue</p>
+          <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
+            <%= products %>
+          </p>
+        </div>
 
-        <span class="text-sm font-medium text-slate-500">
-          Active Catalogue
-        </span>
-
-        <span class="flex items-center justify-center w-10 h-10 text-lg rounded-xl bg-amber-50 text-amber-700">
-          ▧
-        </span>
-
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-700 transition group-hover:bg-amber-100">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7.5 12 3 4 7.5m16 0-8 4.5m8-4.5V17l-8 4-8-4V7.5m8 4.5V21m-8-13.5 8 4.5"/>
+          </svg>
+        </div>
       </div>
 
-      <p class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
-        <%= products %>
-      </p>
-
-      <p class="mt-2 text-xs <%= lowStockCount ? 'font-medium text-rose-600' : 'text-slate-500' %>">
-        <%= lowStockCount %> low-stock items
-      </p>
-
+      <div class="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3">
+        <span class="h-1.5 w-1.5 rounded-full <%= lowStockCount ? 'bg-rose-500' : 'bg-emerald-500' %>"></span>
+        <p class="text-xs <%= lowStockCount ? 'font-medium text-rose-600' : 'text-slate-500' %>">
+          <%= lowStockCount %> low-stock items
+        </p>
+      </div>
     </article>
 
   </section>
 
 
-  <!-- ====================================== -->
-  <!-- REVENUE + INVENTORY -->
-  <!-- ====================================== -->
+  <!-- CUSTOMER MANAGEMENT -->
+  <section class="space-y-4">
 
-  <section class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,1fr)]">
-
-
-    <!-- REVENUE GRAPH -->
-
-    <article class="overflow-hidden bg-white border shadow-sm rounded-2xl border-slate-200/80">
-
-      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-5 border-b border-slate-100 sm:px-6">
-
-        <div>
-          <h2 class="text-base font-semibold text-slate-900">
-            Revenue Overview
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="h-5 w-1 rounded-full bg-emerald-700"></span>
+          <h2 class="text-lg font-semibold tracking-tight text-slate-900">
+            Customer Management
           </h2>
-
-          <p class="mt-1 text-xs text-slate-500">
-            Monthly revenue · Last 12 months
-          </p>
         </div>
-
-        <span class="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">
-          INR (₹)
-        </span>
-
+        <p class="mt-1.5 text-xs text-slate-500">
+          Track pending carts, leads and customer follow-ups.
+        </p>
       </div>
 
+      <a href="/admin/leads" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-950">
+        Open CRM
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+      <!-- Pending Carts -->
+      <a href="/admin/pending-carts" class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-amber-200 hover:shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-500">Pending Carts</span>
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700 transition group-hover:bg-amber-100">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6m4 13h.01M18 20h.01"/>
+            </svg>
+          </span>
+        </div>
+
+        <p class="mt-5 text-3xl font-semibold tracking-tight text-slate-900">
+          <%= Number(crm.pendingCarts || 0) %>
+        </p>
+
+        <p class="mt-1.5 text-xs text-slate-500">Customers with pending carts</p>
+
+        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3">
+          <span class="text-xs font-semibold text-emerald-800">View Pending Carts</span>
+          <svg class="h-4 w-4 text-emerald-800 transition group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+          </svg>
+        </div>
+      </a>
+
+
+      <!-- Active Leads -->
+      <a href="/admin/leads" class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-blue-200 hover:shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-500">Active Leads</span>
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700 transition group-hover:bg-blue-100">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M14 3.13a4 4 0 0 1 0 7.75M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/>
+            </svg>
+          </span>
+        </div>
+
+        <p class="mt-5 text-3xl font-semibold tracking-tight text-slate-900">
+          <%= Number(crm.activeLeads || 0) %>
+        </p>
+
+        <p class="mt-1.5 text-xs text-slate-500">Leads not converted or lost</p>
+
+        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3">
+          <span class="text-xs font-semibold text-emerald-800">Manage Leads</span>
+          <svg class="h-4 w-4 text-emerald-800 transition group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+          </svg>
+        </div>
+      </a>
+
+
+      <!-- Today's Follow-ups -->
+      <a href="/admin/leads/followups/today" class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-500">Today's Follow-ups</span>
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 transition group-hover:bg-emerald-100">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/>
+            </svg>
+          </span>
+        </div>
+
+        <p class="mt-5 text-3xl font-semibold tracking-tight text-slate-900">
+          <%= Number(crm.todayFollowups || 0) %>
+        </p>
+
+        <p class="mt-1.5 text-xs text-slate-500">Follow-ups scheduled for today</p>
+
+        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3">
+          <span class="text-xs font-semibold text-emerald-800">View Follow-ups</span>
+          <svg class="h-4 w-4 text-emerald-800 transition group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+          </svg>
+        </div>
+      </a>
+
+
+      <!-- Overdue Follow-ups -->
+      <a href="/admin/leads/followups/today" class="group rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-rose-200 hover:shadow-md">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-500">Overdue Follow-ups</span>
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-rose-50 text-rose-700 transition group-hover:bg-rose-100">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l2.5 2.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/>
+            </svg>
+          </span>
+        </div>
+
+        <p class="mt-5 text-3xl font-semibold tracking-tight text-slate-900">
+          <%= Number(crm.overdueFollowups || 0) %>
+        </p>
+
+        <p class="mt-1.5 text-xs text-slate-500">Follow-ups waiting for action</p>
+
+        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-3">
+          <span class="text-xs font-semibold text-rose-700">Check Overdue</span>
+          <svg class="h-4 w-4 text-rose-700 transition group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+          </svg>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+
+  <!-- REVENUE AND INVENTORY -->
+  <section class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(320px,1fr)]">
+
+    <!-- REVENUE CHART -->
+    <article class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="h-5 w-1 rounded-full bg-emerald-700"></span>
+            <h2 class="text-base font-semibold text-slate-900">Revenue Overview</h2>
+          </div>
+          <p class="mt-1.5 text-xs text-slate-500">Monthly revenue · Last 12 months</p>
+        </div>
+
+        <span class="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+          INR (₹)
+        </span>
+      </div>
 
       <div class="p-5 sm:p-6">
 
@@ -251,90 +361,57 @@ const monthLabel = (value) => {
           <div class="flex h-[250px] w-full gap-3">
 
             <!-- Y AXIS -->
-
-            <div class="flex w-14 shrink-0 flex-col justify-between pb-8 text-right text-[10px] text-slate-400 sm:w-20">
-
+            <div class="flex w-14 shrink-0 flex-col justify-between pb-8 text-right text-[10px] tabular-nums text-slate-400 sm:w-20">
               <span>₹<%= money(maxRevenue) %></span>
-
               <span>₹<%= money(maxRevenue * 0.75) %></span>
-
               <span>₹<%= money(maxRevenue * 0.50) %></span>
-
               <span>₹<%= money(maxRevenue * 0.25) %></span>
-
               <span>₹0</span>
-
             </div>
 
-
-            <!-- GRAPH AREA -->
-
-            <div class="relative flex items-stretch flex-1 min-w-0 border-b border-l border-slate-200">
+            <!-- GRAPH -->
+            <div class="relative flex min-w-0 flex-1 items-stretch border-b border-l border-slate-200">
 
               <!-- GRID LINES -->
-
-              <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
-
+              <div class="pointer-events-none absolute inset-0 flex flex-col justify-between">
                 <% for (let i = 0; i < 5; i++) { %>
-
                   <div class="w-full border-t border-dashed border-slate-100"></div>
-
                 <% } %>
-
               </div>
 
-
-              <!-- BAR CHART -->
-
-              <div class="relative z-10 flex items-end justify-around w-full gap-1 px-1 sm:gap-3 sm:px-3">
+              <!-- BARS -->
+              <div class="relative z-10 flex w-full items-end justify-around gap-1 px-1 sm:gap-3 sm:px-3">
 
                 <% chartData.forEach((item) => {
-
                   const percentage = item.revenue > 0
                     ? Math.max(3, (item.revenue / maxRevenue) * 100)
                     : 0;
-
                 %>
 
-                  <div class="relative flex flex-col items-center justify-end flex-1 h-full min-w-0 group">
+                  <div class="group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end">
 
                     <!-- TOOLTIP -->
-
                     <div class="pointer-events-none absolute bottom-full z-30 mb-2 hidden whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-[11px] font-medium text-white shadow-lg group-hover:block">
-
                       ₹<%= money(item.revenue) %>
-
                     </div>
 
-
-                    <!-- BAR -->
-
+                    <!-- BAR AREA -->
                     <div class="flex h-[calc(100%-28px)] w-full items-end justify-center">
-
                       <% if (item.revenue > 0) { %>
-
                         <div
                           class="w-full max-w-12 rounded-t-md bg-gradient-to-t from-[#183D2D] to-[#80B493] transition-all duration-300 group-hover:brightness-110"
                           style="height: <%= percentage %>%"
                         ></div>
-
                       <% } else { %>
-
-                        <div class="w-full border-t-2 max-w-12 border-slate-200"></div>
-
+                        <div class="w-full max-w-12 border-t-2 border-slate-200"></div>
                       <% } %>
-
                     </div>
 
-
-                    <!-- MONTH LABEL -->
-
-                    <div class="flex items-end justify-center h-7">
-
+                    <!-- MONTH -->
+                    <div class="flex h-7 items-end justify-center">
                       <span class="whitespace-nowrap text-[9px] font-medium text-slate-500 sm:text-xs">
                         <%= monthLabel(item.month) %>
                       </span>
-
                     </div>
 
                   </div>
@@ -342,122 +419,86 @@ const monthLabel = (value) => {
                 <% }); %>
 
               </div>
-
             </div>
-
           </div>
 
-
           <!-- REVENUE SUMMARY -->
-
-          <div class="flex flex-wrap items-center justify-between gap-4 pt-5 mt-6 border-t border-slate-100">
-
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
             <div>
-              <p class="text-xs text-slate-500">
-                Total revenue for displayed period
-              </p>
-
+              <p class="text-xs text-slate-500">Total revenue for displayed period</p>
               <p class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
                 ₹<%= money(totalChartRevenue) %>
               </p>
             </div>
 
-            <div class="flex items-center gap-2 text-xs text-slate-500">
-
+            <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
               <span class="h-2.5 w-2.5 rounded-sm bg-emerald-700"></span>
-
               Monthly Revenue
-
             </div>
-
           </div>
 
         <% } else { %>
 
           <div class="flex h-[250px] flex-col items-center justify-center text-center">
-
-            <span class="flex items-center justify-center w-12 h-12 mb-3 text-xl rounded-2xl bg-slate-100 text-slate-500">
-              ↗
+            <span class="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 17l6-6 4 4 8-9m-6 0h6v6"/>
+              </svg>
             </span>
 
-            <p class="text-sm font-semibold text-slate-700">
-              No Revenue Activity Yet
-            </p>
-
-            <p class="mt-1 text-xs text-slate-500">
-              Monthly revenue will appear when orders are placed.
-            </p>
-
+            <p class="text-sm font-semibold text-slate-700">No Revenue Activity Yet</p>
+            <p class="mt-1 text-xs text-slate-500">Monthly revenue will appear when orders are placed.</p>
           </div>
 
         <% } %>
 
       </div>
-
     </article>
 
 
-
     <!-- INVENTORY ALERTS -->
+    <article class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
 
-    <article class="overflow-hidden bg-white border shadow-sm rounded-2xl border-slate-200/80">
-
-      <div class="flex items-start justify-between px-5 py-5 border-b border-slate-100">
-
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-5">
         <div>
-
-          <h2 class="text-base font-semibold text-slate-900">
-            Inventory Alerts
-          </h2>
-
-          <p class="mt-1 text-xs text-slate-500">
-            Products with 5 units or fewer
-          </p>
-
+          <div class="flex items-center gap-2">
+            <span class="h-5 w-1 rounded-full bg-amber-500"></span>
+            <h2 class="text-base font-semibold text-slate-900">Inventory Alerts</h2>
+          </div>
+          <p class="mt-1.5 text-xs text-slate-500">Products with 5 units or fewer</p>
         </div>
 
-        <span class="rounded-full px-2.5 py-1 text-xs font-semibold <%= lowStockCount ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700' %>">
-
+        <span class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold <%= lowStockCount ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700' %>">
           <%= lowStockCount %> alerts
-
         </span>
-
       </div>
-
 
       <div class="divide-y divide-slate-100">
 
         <% if (lowStockProducts.length) {
-
           lowStockProducts.forEach(p => {
-
         %>
 
-          <div class="flex items-center gap-3 px-5 py-3.5">
+          <div class="flex items-center gap-3 px-5 py-3.5 transition hover:bg-slate-50/70">
 
             <img
               src="<%= p.img || '/favicon.svg' %>"
               alt=""
-              class="object-cover border h-11 w-11 rounded-xl border-slate-100 bg-slate-50"
+              class="h-11 w-11 rounded-xl border border-slate-100 bg-slate-50 object-cover"
               onerror="this.style.visibility='hidden'"
             >
 
-            <div class="flex-1 min-w-0">
-
-              <p class="text-sm font-medium truncate text-slate-800">
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold text-slate-800">
                 <%= p.name %>
               </p>
-
-              <p class="mt-1 text-[11px] text-slate-400">
+              <p class="mt-1 truncate text-[11px] text-slate-400">
                 <%= p.sku || ('Product #' + p.id) %>
               </p>
-
             </div>
 
             <span class="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold <%= Number(p.stock_quantity) === 0 ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800' %>">
-
               <%= p.stock_quantity %> left
-
             </span>
 
           </div>
@@ -467,35 +508,28 @@ const monthLabel = (value) => {
         <% } else { %>
 
           <div class="px-5 py-10 text-center">
-
-            <span class="flex items-center justify-center mx-auto mb-3 rounded-full h-11 w-11 bg-emerald-50 text-emerald-700">
-              ✓
+            <span class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m5 12 4 4L19 6"/>
+              </svg>
             </span>
 
-            <p class="text-sm font-semibold text-slate-700">
-              Stock Looks Healthy
-            </p>
-
-            <p class="mt-1 text-xs text-slate-500">
-              No products at or below 5 units.
-            </p>
-
+            <p class="text-sm font-semibold text-slate-700">Stock Looks Healthy</p>
+            <p class="mt-1 text-xs text-slate-500">No products at or below 5 units.</p>
           </div>
 
         <% } %>
 
       </div>
 
-
       <a
         href="/admin/inventory"
-        class="flex items-center justify-between px-5 py-4 text-sm font-medium transition border-t border-slate-100 text-emerald-800 hover:bg-emerald-50/60"
+        class="flex items-center justify-between border-t border-slate-100 px-5 py-4 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50/60"
       >
-
         Open Inventory
-
-        <span>→</span>
-
+        <svg class="h-4 w-4 transition group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+        </svg>
       </a>
 
     </article>
@@ -503,112 +537,79 @@ const monthLabel = (value) => {
   </section>
 
 
-
-  <!-- ====================================== -->
   <!-- RECENT ORDERS -->
-  <!-- ====================================== -->
+  <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
 
-  <section class="overflow-hidden bg-white border shadow-sm rounded-2xl border-slate-200/80">
-
-    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-5 border-b border-slate-100 sm:px-6">
-
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
       <div>
-
-        <h2 class="text-base font-semibold text-slate-900">
-          Recent Orders
-        </h2>
-
-        <p class="mt-1 text-xs text-slate-500">
-          Latest activity from your store
-        </p>
-
+        <div class="flex items-center gap-2">
+          <span class="h-5 w-1 rounded-full bg-emerald-700"></span>
+          <h2 class="text-base font-semibold text-slate-900">Recent Orders</h2>
+        </div>
+        <p class="mt-1.5 text-xs text-slate-500">Latest activity from your store</p>
       </div>
 
       <a
         href="/admin/orders"
-        class="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:border-emerald-300 hover:text-emerald-800"
+        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
       >
-        Manage Orders →
+        Manage Orders
+        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+        </svg>
       </a>
-
     </div>
 
 
-    <div class="table-wrap">
-
-      <table class="w-full text-left data-table">
+    <div class="table-wrap overflow-x-auto">
+      <table class="w-full min-w-[760px] text-left data-table">
 
         <thead class="bg-slate-50/80">
-
           <tr>
-
-            <th class="px-5 py-3.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Order
-            </th>
-
-            <th class="px-5 py-3.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Customer
-            </th>
-
-            <th class="px-5 py-3.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Amount
-            </th>
-
-            <th class="px-5 py-3.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Status
-            </th>
-
-            <th class="px-5 py-3.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Date
-            </th>
-
-            <th class="px-5 py-3.5 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-              Action
-            </th>
-
+            <th class="px-5 py-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Order</th>
+            <th class="px-5 py-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Customer</th>
+            <th class="px-5 py-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Amount</th>
+            <th class="px-5 py-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Status</th>
+            <th class="px-5 py-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Date</th>
+            <th class="px-5 py-4 text-right text-[10px] font-semibold uppercase tracking-wider text-slate-500">Action</th>
           </tr>
-
         </thead>
-
 
         <tbody class="divide-y divide-slate-100">
 
           <% if (recentOrders.length) {
-
             recentOrders.forEach(o => {
-
           %>
 
             <tr class="transition hover:bg-slate-50/70">
 
-              <td class="px-5 py-4 text-sm font-semibold text-slate-900">
-                #<%= o.id %>
+              <td class="whitespace-nowrap px-5 py-4">
+                <span class="text-sm font-semibold text-slate-900">#<%= o.id %></span>
               </td>
 
               <td class="px-5 py-4">
-
-                <p class="max-w-[180px] truncate text-sm font-medium text-slate-700">
-                  <%= o.customer_name || 'Guest customer' %>
-                </p>
-
+                <div class="flex items-center gap-3">
+                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xs font-semibold text-emerald-800">
+                    <%= (o.customer_name || 'G').charAt(0).toUpperCase() %>
+                  </div>
+                  <p class="max-w-[180px] truncate text-sm font-medium text-slate-700">
+                    <%= o.customer_name || 'Guest customer' %>
+                  </p>
+                </div>
               </td>
 
-              <td class="px-5 py-4 text-sm font-medium text-slate-800">
+              <td class="whitespace-nowrap px-5 py-4 text-sm font-semibold text-slate-800">
                 ₹<%= money(o.total) %>
               </td>
 
-              <td class="px-5 py-4">
-
-                <span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-medium <%= statusClass(o.status) %>">
-
+              <td class="whitespace-nowrap px-5 py-4">
+                <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ring-1 ring-inset <%= statusClass(o.status) %>">
+                  <span class="h-1.5 w-1.5 rounded-full bg-current"></span>
                   <%= o.status || 'Pending' %>
-
                 </span>
-
               </td>
 
-              <td class="px-5 py-4 text-xs text-slate-500">
-
+              <td class="whitespace-nowrap px-5 py-4 text-xs text-slate-500">
                 <%= o.created_at
                   ? new Date(o.created_at).toLocaleDateString('en-IN', {
                       day: '2-digit',
@@ -617,18 +618,18 @@ const monthLabel = (value) => {
                     })
                   : '—'
                 %>
-
               </td>
 
-              <td class="px-5 py-4 text-right">
-
+              <td class="whitespace-nowrap px-5 py-4 text-right">
                 <a
                   href="/admin/orders/<%= o.id %>"
-                  class="text-xs font-medium text-emerald-800 hover:underline"
+                  class="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-50"
                 >
-                  Details →
+                  Details
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6"/>
+                  </svg>
                 </a>
-
               </td>
 
             </tr>
@@ -638,37 +639,35 @@ const monthLabel = (value) => {
           <% } else { %>
 
             <tr>
+              <td colspan="6" class="px-5 py-14 text-center">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                  <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 7h18v13H3zM3 7l2-4h14l2 4M8 11h8"/>
+                  </svg>
+                </div>
 
-              <td colspan="6" class="px-5 py-12 text-center">
-
-                <p class="text-sm font-medium text-slate-700">
-                  No Orders Yet
-                </p>
-
-                <p class="mt-1 text-xs text-slate-500">
-                  New customer orders will show up here.
-                </p>
-
+                <p class="mt-3 text-sm font-semibold text-slate-700">No Orders Yet</p>
+                <p class="mt-1 text-xs text-slate-500">New customer orders will show up here.</p>
               </td>
-
             </tr>
 
           <% } %>
 
         </tbody>
-
       </table>
-
     </div>
 
   </section>
 
 
   <!-- FOOTER -->
-
-  <p class="pb-2 text-center text-[11px] text-slate-400">
-    Dashboard data is calculated from your store database.
-    Low stock threshold: 5 units.
-  </p>
+  <div class="flex flex-col items-center justify-center gap-1 border-t border-slate-200/70 pt-5 text-center">
+    <p class="text-[11px] font-medium text-slate-500">
+      Cityscape Greenery · Store Dashboard
+    </p>
+    <p class="text-[10px] text-slate-400">
+      Dashboard data is calculated from your store database. Low stock threshold: 5 units.
+    </p>
+  </div>
 
 </div>

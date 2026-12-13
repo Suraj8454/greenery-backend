@@ -1,0 +1,275 @@
+
+<section class="mb-8">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5">
+        <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Sales CRM</span>
+      </div>
+
+      <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+        Follow-up Management
+      </h1>
+
+      <p class="mt-2 text-sm text-slate-500">
+        Manage customer conversations, track pending tasks and follow up on time.
+      </p>
+    </div>
+
+    <div class="text-sm text-slate-500">
+      <span class="font-semibold text-slate-700"><%= followups.length %></span>
+      follow-ups displayed
+    </div>
+  </div>
+</section>
+
+<!-- Statistics -->
+<div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <% [
+    {
+      label: "Today's Follow-ups",
+      value: counts.today_count,
+      icon: "calendar",
+      color: "blue"
+    },
+    {
+      label: "Overdue",
+      value: counts.overdue_count,
+      icon: "clock",
+      color: "red"
+    },
+    {
+      label: "Upcoming",
+      value: counts.upcoming_count,
+      icon: "upcoming",
+      color: "amber"
+    },
+    {
+      label: "Completed",
+      value: counts.completed_count,
+      icon: "check",
+      color: "emerald"
+    }
+  ].forEach(item => { %>
+
+    <div class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500"><%= item.label %></p>
+
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl
+          <%= item.color === 'blue' ? 'bg-blue-50 text-blue-600' : '' %>
+          <%= item.color === 'red' ? 'bg-red-50 text-red-600' : '' %>
+          <%= item.color === 'amber' ? 'bg-amber-50 text-amber-600' : '' %>
+          <%= item.color === 'emerald' ? 'bg-emerald-50 text-emerald-600' : '' %>">
+
+          <% if (item.icon === 'calendar') { %>
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <rect x="3" y="5" width="18" height="16" rx="2" stroke-width="1.8"/>
+              <path d="M16 3v4M8 3v4M3 10h18" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          <% } else if (item.icon === 'clock') { %>
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+              <path d="M12 7v5l3 2" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          <% } else if (item.icon === 'upcoming') { %>
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          <% } else { %>
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="m5 12 4 4L19 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          <% } %>
+        </span>
+      </div>
+
+      <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900">
+        <%= Number(item.value || 0) %>
+      </p>
+
+      <p class="mt-1 text-xs text-slate-400">Total records</p>
+    </div>
+  <% }) %>
+</div>
+
+<!-- Filters -->
+<div class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+  <div class="mb-3">
+    <h2 class="text-sm font-bold text-slate-800">Filter Follow-ups</h2>
+    <p class="mt-1 text-xs text-slate-500">Select a category to view follow-up records.</p>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <% [
+      ['today', "Today's"],
+      ['pending', 'All Pending'],
+      ['overdue', 'Overdue'],
+      ['upcoming', 'Upcoming'],
+      ['completed', 'Completed']
+    ].forEach(item => { %>
+
+      <a href="/admin/followups?filter=<%= item[0] %>"
+        class="inline-flex items-center rounded-xl border px-4 py-2.5 text-sm font-semibold transition
+        <%= filter === item[0]
+          ? 'border-[#174a34] bg-[#174a34] text-white shadow-sm'
+          : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800' %>">
+        <%= item[1] %>
+      </a>
+    <% }) %>
+  </div>
+</div>
+
+<!-- Follow-up List -->
+<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <div class="flex flex-col gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 class="text-base font-bold text-slate-900">Follow-up Records</h2>
+      <p class="mt-1 text-xs text-slate-500">Customer follow-up activity and details</p>
+    </div>
+
+    <span class="inline-flex w-fit items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+      <%= followups.length %> Records
+    </span>
+  </div>
+
+  <% if (followups.length) { %>
+    <div class="divide-y divide-slate-100">
+      <% followups.forEach(f => { %>
+
+        <div class="p-5 transition hover:bg-slate-50/70 sm:p-6">
+          <div class="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+
+            <!-- Customer details -->
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-3">
+                <a href="/admin/leads/<%= f.lead_id %>"
+                  class="text-base font-bold text-slate-900 transition hover:text-emerald-700 sm:text-lg">
+                  <%= f.lead_name %>
+                </a>
+
+                <% if (f.status === 'Scheduled') { %>
+                  <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold
+                    <%= f.due_group === 'Overdue'
+                      ? 'bg-red-50 text-red-700'
+                      : f.due_group === 'Today'
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'bg-blue-50 text-blue-700' %>">
+                    <%= f.due_group || 'Pending' %>
+                  </span>
+                <% } else { %>
+                  <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path d="m5 12 4 4L19 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Completed
+                  </span>
+                <% } %>
+              </div>
+
+              <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-500">
+                <span class="inline-flex items-center gap-2">
+                  <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7a2 2 0 0 1 1.73 2.03Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <%= f.phone || 'No phone number' %>
+                </span>
+
+                <span class="inline-flex items-center gap-2">
+                  <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                  <%= f.followup_type %>
+                </span>
+
+                <span class="inline-flex items-center gap-2">
+                  <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect x="3" y="5" width="18" height="16" rx="2" stroke-width="1.7"/>
+                    <path d="M16 3v4M8 3v4M3 10h18" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                  <%= new Date(f.due_at).toLocaleString('en-IN') %>
+                </span>
+              </div>
+
+              <% if (f.note) { %>
+                <div class="mt-4 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+                  <p class="text-xs font-bold uppercase tracking-wide text-slate-400">Note</p>
+                  <p class="mt-1 text-sm leading-6 text-slate-600"><%= f.note %></p>
+                </div>
+              <% } %>
+
+              <% if (f.outcome) { %>
+                <div class="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
+                  <p class="text-xs font-bold uppercase tracking-wide text-emerald-700">Follow-up Result</p>
+                  <p class="mt-1 text-sm leading-6 text-emerald-800"><%= f.outcome %></p>
+                </div>
+              <% } %>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex flex-wrap items-center gap-2 xl:max-w-md xl:justify-end">
+              <% if (f.phone) { %>
+                <a href="tel:<%= f.phone %>"
+                  class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7a2 2 0 0 1 1.73 2.03Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Call
+                </a>
+
+                <a target="_blank" rel="noreferrer"
+                  href="https://wa.me/<%= String(f.phone).replace(/\D/g,'') %>"
+                  class="inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100">
+                  WhatsApp
+                </a>
+              <% } %>
+
+              <a href="/admin/leads/<%= f.lead_id %>"
+                class="inline-flex items-center gap-2 rounded-xl bg-[#174a34] px-3.5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#103b29]">
+                Open Lead
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path d="M7 17 17 7M7 7h10v10" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+
+              <% if (f.status === 'Scheduled') { %>
+                <form method="POST"
+                  action="/admin/leads/<%= f.lead_id %>/followups/<%= f.id %>/complete"
+                  class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+
+                  <input name="outcome" required
+                    placeholder="Enter result..."
+                    class="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 sm:w-36">
+
+                  <button type="submit"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path d="m5 12 4 4L19 6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Complete
+                  </button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+      <% }) %>
+    </div>
+
+  <% } else { %>
+    <div class="px-6 py-16 text-center">
+      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <rect x="3" y="5" width="18" height="16" rx="2" stroke-width="1.6"/>
+          <path d="M16 3v4M8 3v4M3 10h18" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h3 class="mt-5 text-base font-bold text-slate-800">No follow-ups found</h3>
+      <p class="mt-2 text-sm text-slate-500">
+        There are no follow-ups available in this category right now.
+      </p>
+    </div>
+  <% } %>
+</div>

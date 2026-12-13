@@ -93,7 +93,42 @@ exports.dashboardView = async (req, res) => {
   const [recentOrders] = await db.query('SELECT o.id, COALESCE(o.customer_name,u.name,"Guest") AS customer_name, o.total, o.status, o.created_at FROM orders o LEFT JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 8');
   const [monthlyRevenue] = await db.query("SELECT DATE_FORMAT(created_at,'%Y-%m') AS month, COALESCE(SUM(total),0) AS revenue FROM orders WHERE status <> 'Cancelled' AND created_at >= DATE_SUB(CURDATE(), INTERVAL 11 MONTH) GROUP BY DATE_FORMAT(created_at,'%Y-%m') ORDER BY month ASC");
   const [orderStatuses] = await db.query('SELECT status, COUNT(*) AS total FROM orders GROUP BY status ORDER BY total DESC');
-  return renderAdminPage(res, 'admin/dashboard', { page: 'dashboard', revenue:Number(rev.revenue), orders:Number(orderCount.total), pendingOrders:Number(pending.total), users:Number(userCount.total), products:Number(productCount.total), lowStockCount:Number(lowCount.total), lowStockProducts, recentOrders, monthlyRevenue, orderStatuses });
+  // CRM Dashboard Stats
+const [[crmStats]] = await db.query(`
+  SELECT
+    (SELECT COUNT(*)
+     FROM cart_sessions
+     WHERE status = 'Pending') AS pendingCarts,
+
+    (SELECT COUNT(*)
+     FROM leads
+     WHERE status NOT IN ('Converted', 'Lost')) AS activeLeads,
+
+    (SELECT COUNT(*)
+     FROM lead_followups
+     WHERE status = 'Scheduled'
+       AND DATE(due_at) = CURDATE()) AS todayFollowups,
+
+    (SELECT COUNT(*)
+     FROM lead_followups
+     WHERE status = 'Scheduled'
+       AND due_at < NOW()) AS overdueFollowups
+`);
+  // return renderAdminPage(res, 'admin/dashboard', { page: 'dashboard', revenue:Number(rev.revenue), orders:Number(orderCount.total), pendingOrders:Number(pending.total), users:Number(userCount.total), products:Number(productCount.total), lowStockCount:Number(lowCount.total), lowStockProducts, recentOrders, monthlyRevenue, orderStatuses });
+  return renderAdminPage(res, 'admin/dashboard', {
+  page: 'dashboard',
+  revenue: Number(rev.revenue),
+  orders: Number(orderCount.total),
+  pendingOrders: Number(pending.total),
+  users: Number(userCount.total),
+  products: Number(productCount.total),
+  lowStockCount: Number(lowCount.total),
+  lowStockProducts,
+  recentOrders,
+  monthlyRevenue,
+  orderStatuses,
+  crmStats
+});
 };
 
 // Products list: server-side search, filters and pagination

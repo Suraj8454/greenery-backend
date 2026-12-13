@@ -43,6 +43,27 @@
   icon: 'M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'
 },
         ]},
+
+        { label: 'CRM Management', links: [
+  {
+    path: '/admin/pending-carts',
+    label: 'Pending Carts',
+    id: 'pending-carts',
+    icon: 'M3 3h2l2 12h11l3-8H6 M9 19a1 1 0 1 0 0 2 M17 19a1 1 0 1 0 0 2'
+  },
+  {
+    path: '/admin/leads',
+    label: 'Leads',
+    id: 'leads',
+    icon: 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M20 8v6 M23 11h-6'
+  },
+  {
+    path: '/admin/followups',
+    label: 'Follow-ups',
+    id: 'followups',
+    icon: 'M12 8v4l3 2 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0'
+  }
+]},
         { label: 'Homepage', links: [
           {path:'/admin/sections?tab=featured_in',label:'Featured In',id:'sections',key:'featured_in'},
           {path:'/admin/sections?tab=trust_badges',label:'Trust Badges',id:'sections',key:'trust_badges'},
@@ -52,6 +73,7 @@
           {path:'/admin/sections?tab=bulk_order',label:'Bulk Orders',id:'sections',key:'bulk_order'},
           {path:'/admin/sections?tab=headings',label:'Headings & subheadings',id:'sections',key:'headings'}
         ]},
+        
         { label: 'Content & marketing', links: [
           {path:'/admin/slides',label:'Hero slider',id:'slides',icon:'M4 5h16v14H4z M4 9h16 M9 19V9'},
           {path:'/admin/blog',label:'Blogs & SEO',id:'blog',icon:'M4 5h16M4 10h16M4 15h10M4 20h10'},
@@ -60,7 +82,10 @@
           {path:'/admin/newsletter',label:'Newsletter',id:'newsletter',icon:'M4 4h16v16H4z M4 8h16'},
           {path:'/admin/settings',label:'Store settings',id:'settings',icon:'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543-.826 2.37.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z'}
         ]}
+
+        
       ]; %>
+      
       <% groups.forEach(group => { %>
         <p class="px-3 pb-1 pt-4 text-[9px] font-extrabold uppercase tracking-[.2em] text-emerald-200/45"><%= group.label %></p>
         <% group.links.forEach(l => { %>

@@ -1,0 +1,283 @@
+
+<!-- Page Header -->
+<section class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <div class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5">
+      <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+      <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Sales CRM</span>
+    </div>
+
+    <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+      Lead Management
+    </h1>
+
+    <p class="mt-2 text-sm text-slate-500">
+      Manage customer enquiries, track sales opportunities and monitor follow-ups.
+    </p>
+  </div>
+
+  <div class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:min-w-48">
+    <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M14 3.13a4 4 0 0 1 0 7.75M10 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div>
+      <p class="text-xs font-medium text-slate-500">Total Leads</p>
+      <p class="mt-1 text-3xl font-bold tracking-tight text-slate-900">
+        <%= leads.length %>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Lead Status Cards -->
+<div class="mb-8 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
+  <% statuses.forEach((s, index) => { %>
+    <a href="/admin/leads?status=<%= encodeURIComponent(s) %>"
+      class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-emerald-300 hover:shadow-md">
+
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-xs font-semibold text-slate-500 sm:text-sm"><%= s %></p>
+
+        <span class="h-2 w-2 rounded-full
+          <%= index % 5 === 0 ? 'bg-blue-500' : '' %>
+          <%= index % 5 === 1 ? 'bg-amber-500' : '' %>
+          <%= index % 5 === 2 ? 'bg-emerald-500' : '' %>
+          <%= index % 5 === 3 ? 'bg-purple-500' : '' %>
+          <%= index % 5 === 4 ? 'bg-rose-500' : '' %>">
+        </span>
+      </div>
+
+      <p class="mt-3 text-2xl font-bold tracking-tight text-slate-900">
+        <%= countMap[s] || 0 %>
+      </p>
+
+      <p class="mt-1 text-xs text-slate-400">View leads</p>
+    </a>
+  <% }) %>
+</div>
+
+<!-- Create New Lead -->
+<details class="group mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 transition hover:bg-slate-50 [&::-webkit-details-marker]:hidden">
+    <div class="flex items-center gap-3">
+      <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M12 5v14m-7-7h14" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">Create New Lead</h2>
+        <p class="mt-1 text-xs text-slate-500">Add a new customer enquiry to your CRM.</p>
+      </div>
+    </div>
+
+    <svg class="h-5 w-5 shrink-0 text-slate-400 transition duration-200 group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </summary>
+
+  <div class="border-t border-slate-100 p-5 sm:p-6">
+    <form method="POST" action="/admin/leads" class="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-slate-700">
+          Customer Name <span class="text-red-500">*</span>
+        </label>
+        <input name="name" required placeholder="Enter customer name"
+          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-slate-700">
+          Phone Number <span class="text-red-500">*</span>
+        </label>
+        <input name="phone" required placeholder="Enter phone number"
+          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Email Address</label>
+        <input name="email" type="email" placeholder="customer@example.com"
+          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm font-semibold text-slate-700">Requirement</label>
+        <input name="requirement" placeholder="What is the customer looking for?"
+          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+      </div>
+
+      <div class="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row md:col-span-2">
+        <button type="submit"
+          class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#174a34] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#103b29] focus:outline-none focus:ring-4 focus:ring-emerald-500/20">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M12 5v14m-7-7h14" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Create Lead
+        </button>
+      </div>
+    </form>
+  </div>
+</details>
+
+<!-- Search and Filters -->
+<form method="GET" action="/admin/leads"
+  class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+
+  <div class="mb-4">
+    <h2 class="text-sm font-bold text-slate-900">Search & Filter Leads</h2>
+    <p class="mt-1 text-xs text-slate-500">Find leads using customer details or lead status.</p>
+  </div>
+
+  <div class="flex flex-col gap-3 lg:flex-row">
+    <div class="relative min-w-0 flex-1">
+      <svg class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="7" stroke-width="1.8"/>
+        <path d="m16 16 4 4" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+
+      <input name="search" value="<%= search || '' %>"
+        placeholder="Search name, phone, email..."
+        class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+    </div>
+
+    <select name="status"
+      class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 lg:w-52">
+      <option value="">All Statuses</option>
+      <% statuses.forEach(s => { %>
+        <option value="<%= s %>" <%= selectedStatus === s ? 'selected' : '' %>>
+          <%= s %>
+        </option>
+      <% }) %>
+    </select>
+
+    <div class="flex gap-2">
+      <button type="submit"
+        class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#174a34] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#103b29] sm:flex-none">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7" stroke-width="1.8"/>
+          <path d="m16 16 4 4" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        Search
+      </button>
+
+      <a href="/admin/leads"
+        class="inline-flex flex-1 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 sm:flex-none">
+        Reset
+      </a>
+    </div>
+  </div>
+</form>
+
+<!-- Leads Table -->
+<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+  <div class="flex flex-col gap-2 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 class="text-base font-bold text-slate-900">All Leads</h2>
+      <p class="mt-1 text-xs text-slate-500">Customer details and sales pipeline overview.</p>
+    </div>
+
+    <span class="inline-flex w-fit items-center rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+      <%= leads.length %> Records
+    </span>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[950px] text-left text-sm">
+      <thead class="bg-slate-50">
+        <tr class="border-b border-slate-200">
+          <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Customer</th>
+          <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Requirement</th>
+          <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Source</th>
+          <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Status</th>
+          <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Next Follow-up</th>
+          <th class="px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Action</th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-slate-100">
+        <% leads.forEach(l => { %>
+          <tr class="transition hover:bg-slate-50/80">
+
+            <td class="px-5 py-4">
+              <p class="font-bold text-slate-900"><%= l.name %></p>
+              <p class="mt-1 text-xs text-slate-500"><%= l.phone %></p>
+              <% if (l.email) { %>
+                <p class="mt-1 text-xs text-slate-400"><%= l.email %></p>
+              <% } %>
+            </td>
+
+            <td class="max-w-xs px-5 py-4">
+              <p class="line-clamp-2 leading-5 text-slate-600">
+                <%= l.requirement || '—' %>
+              </p>
+            </td>
+
+            <td class="px-5 py-4">
+              <span class="inline-flex rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-600">
+                <%= l.source || 'Unknown' %>
+              </span>
+            </td>
+
+            <td class="px-5 py-4">
+              <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+                <%= l.status %>
+              </span>
+            </td>
+
+            <td class="px-5 py-4">
+              <% if (l.next_followup) { %>
+                <p class="text-xs font-semibold text-slate-700">
+                  <%= new Date(l.next_followup).toLocaleString('en-IN') %>
+                </p>
+              <% } else { %>
+                <p class="text-xs text-slate-400">Not scheduled</p>
+              <% } %>
+
+              <% if (Number(l.overdue_count) > 0) { %>
+                <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700">
+                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                    <path d="M12 7v5m0 4h.01" stroke-width="1.8" stroke-linecap="round"/>
+                  </svg>
+                  Overdue
+                </span>
+              <% } %>
+            </td>
+
+            <td class="px-5 py-4">
+              <a href="/admin/leads/<%= l.id %>"
+                class="inline-flex items-center gap-2 rounded-xl bg-[#174a34] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#103b29]">
+                Manage
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path d="M7 17 17 7M7 7h10v10" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (!leads.length) { %>
+    <div class="px-6 py-16 text-center">
+      <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M14 3.13a4 4 0 0 1 0 7.75M10 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h3 class="mt-5 text-base font-bold text-slate-800">No leads found</h3>
+      <p class="mt-2 text-sm text-slate-500">
+        Try changing your search or filter to find leads.
+      </p>
+    </div>
+  <% } %>
+</div>

@@ -566,6 +566,101 @@ await db.query(`
     `);
   }
 
+
+// ==========================================
+// PENDING CART + CRM DATABASE TABLES
+// ==========================================
+
+await db.query(`
+  CREATE TABLE IF NOT EXISTS cart_sessions (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'Pending',
+    subtotal DECIMAL(12,2) NOT NULL DEFAULT 0,
+    lead_id BIGINT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_cart_user_status (user_id, status),
+    INDEX idx_cart_status_updated (status, updated_at),
+    CONSTRAINT fk_cart_session_user
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  )
+`);
+
+await db.query(`
+  CREATE TABLE IF NOT EXISTS cart_items (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    cart_session_id BIGINT NOT NULL,
+    product_id INT NOT NULL,
+    product_name VARCHAR(255) NOT NULL,
+    product_image VARCHAR(500) NULL,
+    sku VARCHAR(100) NULL,
+    price DECIMAL(12,2) NOT NULL DEFAULT 0,
+    quantity INT NOT NULL DEFAULT 1,
+    selected_color VARCHAR(100) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_cart_items_session (cart_session_id),
+    CONSTRAINT fk_cart_item_session
+      FOREIGN KEY (cart_session_id) REFERENCES cart_sessions(id) ON DELETE CASCADE,
+    CONSTRAINT fk_cart_item_product
+      FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+  )
+`);
+
+await db.query(`
+  CREATE TABLE IF NOT EXISTS leads (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    phone VARCHAR(40) NOT NULL,
+    email VARCHAR(255) NULL,
+    requirement TEXT NULL,
+    source VARCHAR(40) NOT NULL DEFAULT 'Manual',
+    status VARCHAR(30) NOT NULL DEFAULT 'New',
+    contact_message_id INT NULL,
+    cart_session_id BIGINT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_lead_contact_message (contact_message_id),
+    UNIQUE KEY uq_lead_cart_session (cart_session_id),
+    INDEX idx_leads_status_updated (status, updated_at),
+    INDEX idx_leads_phone (phone)
+  )
+`);
+
+await db.query(`
+  CREATE TABLE IF NOT EXISTS lead_followups (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    lead_id BIGINT NOT NULL,
+    due_at DATETIME NOT NULL,
+    followup_type VARCHAR(30) NOT NULL DEFAULT 'Call',
+    note TEXT NULL,
+    outcome TEXT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'Scheduled',
+    created_by VARCHAR(150) NULL,
+    completed_at DATETIME NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_followup_due_status (status, due_at),
+    INDEX idx_followup_lead (lead_id),
+    CONSTRAINT fk_followup_lead
+      FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+  )
+`);
+
+await db.query(`
+  CREATE TABLE IF NOT EXISTS lead_activities (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    lead_id BIGINT NOT NULL,
+    activity_type VARCHAR(80) NOT NULL,
+    note TEXT NULL,
+    created_by VARCHAR(150) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_lead_activity (lead_id, created_at),
+    CONSTRAINT fk_lead_activity_lead
+      FOREIGN KEY (lead_id) REFERENCES leads(id) ON DELETE CASCADE
+  )
+`);
+
+
   // Sample products
   const [products] = await db.query('SELECT * FROM products LIMIT 1');
   if (products.length === 0 && process.env.NODE_ENV !== 'production') {
@@ -627,6 +722,8 @@ app.use('/api/contact', require('./routes/api/contact'));
 app.use('/api/blogs', require('./routes/api/blogs'));
 app.use('/api/sections', require('./routes/api/sections'));
 app.use('/api/reviews', require('./routes/api/reviews'));
+app.use('/api/carts', require('./routes/api/cart'));
+
 
 
 // ===== ADMIN ROUTES =====
@@ -648,6 +745,9 @@ app.use('/admin/blog', require('./routes/admin/blog'));
 app.use('/admin/inventory', require('./routes/admin/inventory'));
 app.use('/admin/sections', require('./routes/admin/sections'));
 app.use('/admin/reviews', require('./routes/admin/reviews'));
+app.use('/admin/pending-carts', require('./routes/admin/pendingCarts'));
+app.use('/admin/leads', require('./routes/admin/leads'));
+app.use('/admin/followups', require('./routes/admin/followups'));
 
 // Root redirect
 app.get('/', (req, res) => res.redirect('/admin'));
