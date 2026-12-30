@@ -2,7 +2,7 @@
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
-const mysql = require('mysql2');
+const mysqlPromise = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
 const path = require('path');
 require('dotenv').config();
@@ -25,6 +25,7 @@ require('dotenv').config();
 
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Read origins from BOTH environment variables.
 const allowedOrigins = [
@@ -78,16 +79,14 @@ app.set('views', path.join(__dirname, 'views'));
 
 // DB setup
 async function setupDatabase() {
-  const rootConn = mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-  }).promise();
-
-  await rootConn.query(`CREATE DATABASE IF NOT EXISTS ${process.env.DB_NAME}`);
-  await rootConn.end();
-
   const db = require('./config/db');
+  const { ensureDatabase } = require('./config/bootstrapDb');
+
+  await ensureDatabase({
+    pool: db,
+    createConnection: (cfg) => mysqlPromise.createConnection(cfg),
+    env: process.env
+  });
 
   await db.query(`CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -760,4 +759,7 @@ setupDatabase().then(() => {
     console.log(`🔐 Admin: http://localhost:${PORT}/admin/login`);
     console.log(`   Email: admin@cityscape.com | Password: admin123`);
   });
-}).catch(err => console.error('❌', err));
+}).catch(err => {
+  console.error('❌', err);
+  process.exit(1);
+});
